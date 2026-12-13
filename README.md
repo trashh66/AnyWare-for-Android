@@ -1,4 +1,4 @@
-<p align="center"><img src="app/src/main/res/drawable-xxxhdpi/banner.png" alt="AnyWare" width="320"></p>
+<p align="center"><img src="app/src/main/res/drawable-nodpi/logo_mark.png" alt="AnyWare" width="200"></p>
 
 AnyWare for Android finds where a film or show is streaming, including in other countries, on your Android phone or tablet.
 
