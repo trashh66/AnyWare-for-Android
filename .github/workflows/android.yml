@@ -1,0 +1,48 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
+
+      - name: Test and build
+        run: |
+          export ANYWARE_BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 1))
+          ./gradlew :core:test :app:testDebugUnitTest :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk anyware-for-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anyware-for-android-apk
+          path: anyware-for-android.apk
+
+      - name: Publish a release for version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" anyware-for-android.apk --title "AnyWare for Android (Public Release)" --notes "AnyWare for Android (Public Release) $GITHUB_REF_NAME"
