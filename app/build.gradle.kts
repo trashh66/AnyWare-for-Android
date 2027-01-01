@@ -1,7 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+}
+
+// The release key is never in the repo. Point ANYWARE_SIGNING_DIR, or signing.dir in local.properties,
+// at a folder with release.jks and signing.properties. Without it, builds use the local debug key.
+val signingDir: File? = (System.getenv("ANYWARE_SIGNING_DIR")
+    ?: rootProject.file("local.properties").takeIf { it.exists() }
+        ?.let { f -> Properties().apply { f.inputStream().use(::load) }.getProperty("signing.dir") })?.let(::File)
+val signingProps: Properties? = signingDir?.let { d ->
+    Properties().apply { File(d, "signing.properties").inputStream().use(::load) }
 }
 
 android {
@@ -15,28 +26,28 @@ android {
         minSdk = 28
         targetSdk = 34
         versionCode = (System.getenv("ANYWARE_BUILD_NUMBER") ?: "1").toInt()
-        versionName = "0.1.0"
+        versionName = "0.1.1"
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         val tmdbKey = (System.getenv("TMDB_KEY") ?: "").trim().replace("\\", "\\\\").replace("\"", "\\\"")
         buildConfigField("String", "TMDB_KEY", "\"$tmdbKey\"")
     }
 
     signingConfigs {
-        create("shared") {
-            storeFile = file("signing.jks")
-            storePassword = "removed"
-            keyAlias = "removed"
-            keyPassword = "removed"
+        if (signingProps != null) create("private") {
+            storeFile = File(signingDir!!, "release.jks")
+            storePassword = signingProps.getProperty("storePassword")
+            keyAlias = signingProps.getProperty("keyAlias")
+            keyPassword = signingProps.getProperty("storePassword")
         }
     }
 
     buildTypes {
         getByName("debug") {
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.findByName("private") ?: signingConfigs.getByName("debug")
         }
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.findByName("private") ?: signingConfigs.getByName("debug")
         }
     }
 

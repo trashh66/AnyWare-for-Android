@@ -90,7 +90,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 To build your own TMDB key into the app, set the `TMDB_KEY` environment variable. Don't do this for builds you share, because the key can be pulled out of the app.
 
-`app/signing.jks` is the key the published APKs are signed with. It's public, so use your own key if you publish your own version.
+The key for the published APKs isn't in this repo. Without one, builds are signed with your local debug key. To use your own, set `ANYWARE_SIGNING_DIR` to a folder with `release.jks` and a `signing.properties` containing `storePassword` and `keyAlias`. `app/signing.lineage` isn't secret: it lets the current key update copies signed with the older one.
 
 ### Project layout
 
