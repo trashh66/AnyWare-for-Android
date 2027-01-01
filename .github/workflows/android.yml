@@ -74,4 +74,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" anyware-for-android.apk --title "AnyWare for Android (Public Release)" --notes "AnyWare for Android (Public Release) $GITHUB_REF_NAME"
+        run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" anyware-for-android.apk --title "AnyWare for Android (Public Release)" --notes "AnyWare for Android (Public Release) $GITHUB_REF_NAME"
